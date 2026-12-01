@@ -38,13 +38,16 @@ jobs:
           open -a TextEdit || true
           open -a Calculator || true
           sleep 3
-          KAR_SHOT=8 "/Applications/Kar Yagiyor.app/Contents/MacOS/Kar Yagiyor" > ciktilar/uygulama.log 2>&1 &
+          # Yüz özelliği: test yüzü (uygulama simgesi) + kırpma penceresi; ayrı veri klasörü
+          KAR_USERDATA="$RUNNER_TEMP/kar-ud" KAR_FACE_TEST="$PWD/build/icon.png" KAR_CROPPER=1 KAR_SHOT=8 \
+            "/Applications/Kar Yagiyor.app/Contents/MacOS/Kar Yagiyor" > ciktilar/uygulama.log 2>&1 &
           APP_PID=$!
           sleep 45
           if kill -0 $APP_PID 2>/dev/null; then echo "UYGULAMA CALISIYOR"; else echo "UYGULAMA KAPANDI"; cat ciktilar/uygulama.log; exit 1; fi
           screencapture -x ciktilar/ekran.png || echo "ekran görüntüsü alınamadı"
-          cp "$TMPDIR"/kar-shot-*.png ciktilar/ 2>/dev/null || true
-          grep -E "SHOT|Error|error" ciktilar/uygulama.log | tail -5 || true
+          cp "$TMPDIR"/kar-shot-*.png "$TMPDIR"/kar-cropper.png ciktilar/ 2>/dev/null || true
+          grep -E "SHOT|CROPPER|Error|error" ciktilar/uygulama.log | tail -6 || true
+          if [ -f "$RUNNER_TEMP/kar-ud/kardan-adam-yuzu.png" ]; then echo "YUZ KAYDEDILDI"; else echo "YUZ KAYDEDILEMEDI"; exit 1; fi
           ps aux | grep -i "Kar Yagiyor" | grep -v grep | head -5
           kill $APP_PID || true
 

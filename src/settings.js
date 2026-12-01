@@ -13,6 +13,7 @@ const DEFAULTS = {
   mouse: true,
   hideFullscreen: true,
   saver: false,
+  face: false,
   groundMode: 'auto', // auto | bottom | dock
   dockWidth: 0.5,
   originalWallpaper: null,

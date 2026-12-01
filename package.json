@@ -1,7 +1,7 @@
 {
   "name": "kar-yagiyor",
   "productName": "Kar Yagiyor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Masaüstünde kar yağışı, pencerelerde biriken kar, kar küreme aracı ve kardan adamlar.",
   "main": "src/main.js",
   "author": "Kar Yagiyor",

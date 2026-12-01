@@ -35,6 +35,8 @@
   <label>Rüzgar <select id="wind"><option value="none">Yok</option><option value="light" selected>Hafif</option><option value="strong">Güçlü</option></select></label>
   <button id="fast">Hızlı ileri (30 sn)</button>
   <button id="clear">Karı temizle</button>
+  <button id="face">Test yüzü</button>
+  <a href="../src/renderer/face-cropper.html" style="color:#9cf">Yüz kırpma ekranı</a>
 </div>
 <script src="../src/renderer/snow-art.js"></script>
 <script src="../src/renderer/scene.js"></script>
@@ -77,6 +79,29 @@
   document.getElementById('wind').onchange = e => engine.updateSettings({ wind: e.target.value });
   document.getElementById('clear').onclick = () => engine.clearSnow();
   document.getElementById('fast').onclick = () => { for (let i = 0; i < 1800; i++) engine.update(1 / 60); };
+  // Gerçek fotoğraf yerine çizilmiş bir test yüzü (fotoğraf benzeri ten, saç, gözler)
+  window.makeTestFace = function () {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#8fb3d9'; g.fillRect(0, 0, 512, 512);
+    const skin = g.createRadialGradient(230, 230, 30, 256, 280, 230);
+    skin.addColorStop(0, '#f6cfae'); skin.addColorStop(1, '#d99a73');
+    g.fillStyle = '#3b2416'; g.beginPath(); g.ellipse(256, 210, 210, 190, 0, Math.PI, 0); g.fill();
+    g.fillStyle = skin; g.beginPath(); g.ellipse(256, 290, 175, 205, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3b2416'; g.beginPath(); g.ellipse(256, 130, 185, 80, 0, Math.PI, 0); g.fill();
+    for (const s of [-1, 1]) {
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(256 + s * 68, 270, 30, 20, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#4a2c18'; g.beginPath(); g.arc(256 + s * 68, 272, 14, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#3b2416'; g.lineWidth = 10; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(256 + s * 40, 228); g.lineTo(256 + s * 100, 222); g.stroke();
+    }
+    g.strokeStyle = '#b5704f'; g.lineWidth = 8; g.beginPath(); g.moveTo(256, 290); g.lineTo(244, 345); g.lineTo(262, 350); g.stroke();
+    g.strokeStyle = '#9c3b3b'; g.lineWidth = 11; g.beginPath(); g.arc(256, 360, 62, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    const out = document.createElement('canvas'); out.width = out.height = 512;
+    const o = out.getContext('2d'); o.beginPath(); o.arc(256, 256, 256, 0, Math.PI * 2); o.clip(); o.drawImage(c, 0, 0);
+    return out;
+  };
+  document.getElementById('face').onclick = () => engine.setFace(makeTestFace());
   engine.start();
   window.engine = engine;
 </script>

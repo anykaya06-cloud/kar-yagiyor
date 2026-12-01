@@ -1,12 +1,16 @@
 /* Kar Yağıyor — ana süreç */
 const { app, BrowserWindow, screen, Tray, Menu, ipcMain, nativeImage, globalShortcut, Notification } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const { WindowWatcher } = require('./window-watcher');
 const store = require('./settings');
 const wallpaper = require('./wallpaper');
 
 const isWin = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
+
+// Geliştirme: testlerde gerçek ayarlara dokunmamak için ayrı veri klasörü
+if (process.env.KAR_USERDATA) app.setPath('userData', process.env.KAR_USERDATA);
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -33,6 +37,67 @@ const engineSettings = () => ({
   mouse: settings.mouse,
   saver: settings.saver,
 });
+
+/* ---------- kardan adam yüzü ---------- */
+// Fotoğraf yalnızca bu bilgisayarda, uygulama veri klasöründe durur.
+const faceFile = () => path.join(app.getPath('userData'), 'kardan-adam-yuzu.png');
+let cropperWin = null;
+
+function readFace() {
+  if (!settings.face) return null;
+  try {
+    return 'data:image/png;base64,' + fs.readFileSync(faceFile()).toString('base64');
+  } catch (_) {
+    return null;
+  }
+}
+
+function openCropper() {
+  if (cropperWin && !cropperWin.isDestroyed()) {
+    cropperWin.show();
+    cropperWin.focus();
+    return;
+  }
+  cropperWin = new BrowserWindow({
+    width: 780,
+    height: 560,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    title: 'Kardan Adam Yüzü',
+    backgroundColor: '#0e1433',
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  cropperWin.setMenu(null);
+  cropperWin.loadFile(path.join(__dirname, 'renderer', 'face-cropper.html'));
+  cropperWin.once('ready-to-show', () => {
+    if (isMac) app.focus({ steal: true });
+    cropperWin.show();
+    cropperWin.focus();
+  });
+  cropperWin.on('closed', () => { cropperWin = null; });
+}
+
+function setFace(dataUrl) {
+  if (dataUrl) {
+    fs.mkdirSync(path.dirname(faceFile()), { recursive: true });
+    fs.writeFileSync(faceFile(), Buffer.from(dataUrl.split(',')[1], 'base64'));
+    settings.face = true;
+  } else {
+    try { fs.unlinkSync(faceFile()); } catch (_) { /* zaten yok */ }
+    settings.face = false;
+  }
+  saveSettings();
+  broadcast('face', dataUrl || null);
+  buildMenu();
+}
 
 /* ---------- katman pencereleri ---------- */
 function overlayBounds(d) {
@@ -104,6 +169,7 @@ function sendInit(entry) {
     settings: engineSettings(),
     ground: groundFor(entry.display),
     hidden: entry.fullscreen,
+    face: readFace(),
   });
   sendWindows(entry);
 }
@@ -275,6 +341,13 @@ function buildMenu() {
     check('Pencerelerde kar birikmesi', 'windowSnow'),
     check('Kar küreme aracı', 'plow'),
     check('Kardan adamlar', 'snowman'),
+    {
+      label: 'Kardan adam yüzü',
+      submenu: [
+        { label: settings.face ? 'Yüzü değiştir…' : 'Fotoğraftan yüz seç…', click: openCropper },
+        { label: 'Klasik kardan adama dön', enabled: !!settings.face, click: () => setFace(null) },
+      ],
+    },
     check('Fare kar tanelerini itsin', 'mouse'),
     check('Tam ekranda gizle', 'hideFullscreen', () => { for (const e of overlays.values()) sendWindows(e); }),
     check('Pil tasarrufu (30 FPS)', 'saver'),
@@ -333,6 +406,18 @@ app.whenReady().then(() => {
     }
   });
 
+  ipcMain.on('face-save', (ev, dataUrl) => {
+    if (!cropperWin || ev.sender !== cropperWin.webContents) return;
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png;base64,') || dataUrl.length > 8e6) return;
+    setFace(dataUrl);
+    cropperWin.close();
+    if (!settings.snowman) setOpt('snowman', true);
+    notify('Yeni yüz kaydedildi! ⛄ Birazdan bir kardan adamın kafası yuvarlanarak gelecek.');
+  });
+  ipcMain.on('face-cancel', (ev) => {
+    if (cropperWin && ev.sender === cropperWin.webContents) cropperWin.close();
+  });
+
   createTray();
   rebuildOverlays();
 
@@ -353,6 +438,21 @@ app.whenReady().then(() => {
       if (!settings.visible) return;
       for (const e of overlays.values()) if (!e.win.isDestroyed() && e.win.isVisible()) e.win.moveTop();
     }, 5000);
+  }
+
+  // Geliştirme: KAR_FACE_TEST=dosya.png ile yüzü doğrudan ayarlar, KAR_CROPPER=1 kırpma penceresini açar
+  if (process.env.KAR_FACE_TEST) {
+    setTimeout(() => setFace('data:image/png;base64,' + fs.readFileSync(process.env.KAR_FACE_TEST).toString('base64')), 3000);
+  }
+  if (process.env.KAR_CROPPER) {
+    openCropper();
+    setTimeout(async () => {
+      if (!cropperWin) return;
+      const img = await cropperWin.webContents.capturePage();
+      const f = path.join(app.getPath('temp'), 'kar-cropper.png');
+      fs.writeFileSync(f, img.toPNG());
+      console.log('CROPPER', f);
+    }, 4000);
   }
 
   // Geliştirme: KAR_SHOT=1 ile katmanların görüntüsünü kaydeder

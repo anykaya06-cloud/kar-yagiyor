@@ -288,6 +288,7 @@
       this.plow = { state: 'off', x: -300, dir: 1, nextDir: 1, cool: rand(20, 35), load: 0, wheel: 0, smokeT: 0 };
       this.smCool = rand(8, 14);
       this.hidden = false;
+      this.face = null;
       this.sprites = { soft: softDot(64, 0.22), dot: softDot(32, 0.5), crystal: crystalSprite(64) };
       this.resize(window.innerWidth, window.innerHeight);
     }
@@ -383,6 +384,19 @@
       this.capOrder = order;
     }
     setCursor(p) { this.cursor = p; }
+    /* img: yuvarlak kırpılmış yüz fotoğrafı (Image/Canvas) ya da null */
+    setFace(img) {
+      const changed = !!img !== !!this.face || (img && img !== this.face);
+      this.face = img || null;
+      if (!changed || !img || !this.settings.snowman) return;
+      // yeni yüzü hemen göstermek için: bir kardan adamı erit, yenisi yuvarlanarak gelsin
+      const alive = this.snowmen.filter((m) => !m.melting);
+      if (!this.build && alive.length >= this.maxSnowmen() && alive.length) {
+        alive[0].melting = true;
+        alive[0].forceMelt = true;
+      }
+      this.smCool = Math.min(this.smCool, 2.5);
+    }
     setHidden(h) {
       this.hidden = !!h;
       this.cv.style.opacity = h ? '0' : '1';
@@ -761,7 +775,9 @@
       }
       if (x === null) { this.smCool = 20; return; }
       const firstDir = Math.random() < 0.5 ? 1 : -1;
-      this.build = { x, baseR, midR: baseR * 0.74, headR: baseR * 0.54, stage: 0, firstDir, roller: null, wait: 0, sm: null };
+      // fotoğraflı kafa daha büyük olsun ki yüz tanınsın
+      const headR = baseR * (this.face ? 0.68 : 0.54);
+      this.build = { x, baseR, midR: baseR * 0.74, headR, stage: 0, firstDir, roller: null, wait: 0, sm: null };
       this.newRoller(this.build, baseR, firstDir, x);
     }
     newRoller(b, rTarget, dir, stopX) {
@@ -798,6 +814,9 @@
               R.state = 'hop';
               R.hop = 0;
               R.hx0 = R.x;
+              // yüzlü kafa, zıplayışın sonunda dik dursun diye en yakın tam tura döner
+              R.rot0 = R.rot;
+              R.rot1 = Math.round(R.rot / TAU) * TAU + R.dir * TAU;
               R.hy0 = R.y;
             }
           }
@@ -808,7 +827,7 @@
           const ty = b.stage === 1 ? geo.mY : geo.hY;
           R.x = lerp(R.hx0, b.x, t);
           R.y = lerp(R.hy0, ty, easeOut(t)) - Math.sin(Math.PI * t) * Math.max(R.r * 1.6, 22 * s);
-          R.rot += R.dir * dt * 7 * (1 - t);
+          R.rot = lerp(R.rot0, R.rot1, easeOut(t));
           if (t >= 1) {
             if (b.stage === 1) b.sm.hasMid = true;
             else { b.sm.hasHead = true; b.sm.deco = 0; }
@@ -949,6 +968,7 @@
             deco: sm.hasHead ? sm.deco : -1,
             blink: sm.blinkDur > 0 ? 0.12 : 1, wave, sway, melt: sm.melt, bump: sm.bump,
             hat: sm.hatState === 'on' ? sm.hat : null, scarf: sm.scarf, time: this.t, wind: this.wind,
+            photo: this.face,
           });
           if (sm.hatState === 'fall') Art.drawHat(ctx, sm.hat, sm.x, sm.hatY, sm.headR, sm.hatRot, sm.face);
         }
@@ -960,7 +980,8 @@
             ctx.fillStyle = 'rgba(30,45,95,0.2)';
             ctx.fill();
           }
-          Art.drawSnowBall(ctx, R.x, R.y, R.r, R.rot);
+          const isHead = this.build.stage === 2;
+          Art.drawSnowBall(ctx, R.x, R.y, R.r, R.rot, isHead ? this.face : null);
         }
       }
 

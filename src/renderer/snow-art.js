@@ -26,8 +26,57 @@
     [0.22, 3.9, 0.08], [0.5, 5.0, 0.11], [0.75, 4.3, 0.07],
   ];
 
-  function drawSnowBall(ctx, x, y, r, rot) {
+  /* Yüz fotoğraflı kar topu: fotoğraf topla birlikte döner, kenarları karla kaplı */
+  function drawFaceBall(ctx, x, y, r, rot, face) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = ballGradient(ctx, x, y, r);
+    ctx.fill();
+    ctx.clip();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.drawImage(face, -r, -r, r * 2, r * 2);
+    ctx.rotate(-(rot || 0));
+    // kenarlarda kar, ortada net yüz
+    const edge = ctx.createRadialGradient(0, 0, r * 0.62, 0, 0, r);
+    edge.addColorStop(0, 'rgba(245,249,255,0)');
+    edge.addColorStop(0.65, 'rgba(240,246,255,0.45)');
+    edge.addColorStop(1, 'rgba(226,236,250,0.95)');
+    ctx.fillStyle = edge;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    // ışık: sol üst parlama, sağ alt gölge
+    const light = ctx.createRadialGradient(-r * 0.45, -r * 0.5, 0, 0, 0, r * 1.05);
+    light.addColorStop(0, 'rgba(255,255,255,0.28)');
+    light.addColorStop(0.55, 'rgba(255,255,255,0)');
+    light.addColorStop(1, 'rgba(70,100,160,0.25)');
+    ctx.fillStyle = light;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+    // karlı kenar topakları (top ile birlikte döner)
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.fillStyle = '#f4f8ff';
+    const n = Math.max(10, Math.round(r * 0.9));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      const s = r * (0.07 + 0.04 * Math.abs(Math.sin(i * 2.3)));
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * r * 0.97, Math.sin(a) * r * 0.97, s, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.strokeStyle = 'rgba(110,140,195,0.35)';
+    ctx.lineWidth = Math.max(0.6, r * 0.03);
+    ctx.stroke();
+  }
+
+  function drawSnowBall(ctx, x, y, r, rot, face) {
     if (r <= 0.3) return;
+    if (face && r > 3) return drawFaceBall(ctx, x, y, r, rot, face);
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, r, 0, TAU);
@@ -311,8 +360,8 @@
     ctx.restore();
   }
 
-  /* o: { x, y(zemin), baseR, midR, headR, face, hasMid, hasHead, deco, blink, wave, sway,
-          melt, bump, hat, scarf, time, wind } */
+  /* o: { x, y(zemin), baseR, midR, headR, face(bakış yönü ±1), hasMid, hasHead, deco, blink, wave, sway,
+          melt, bump, hat, scarf, time, wind, photo(isteğe bağlı yüz fotoğrafı) } */
   function drawSnowman(ctx, o) {
     const B = o.baseR, M = o.midR, H = o.headR, f = o.face || 1;
     const deco = o.deco === undefined ? Infinity : o.deco;
@@ -362,7 +411,7 @@
       ctx.ellipse(0, hY + H * 0.9, H * 0.85, H * 0.2, 0, 0, TAU);
       ctx.fillStyle = 'rgba(110,140,190,0.25)';
       ctx.fill();
-      drawSnowBall(ctx, 0, hY, H);
+      drawSnowBall(ctx, 0, hY, H, o.photo ? 0 : undefined, o.photo);
     }
 
     if (decoOn) {
@@ -375,10 +424,11 @@
       const sk = pop(deco, 3.2, 0.4);
       if (o.scarf) drawScarf(ctx, hY + H * 0.86, H, M, f, o.scarf, time, o.wind || 0, sk);
 
-      // yüz
+      // yüz (fotoğraflı kafada kömür göz/havuç burun yok)
       const ox = f * H * 0.13;
+      const noFeatures = !!o.photo;
       // yanaklar
-      const ck = pop(deco, 1.0);
+      const ck = noFeatures ? 0 : pop(deco, 1.0);
       if (ck > 0) {
         ctx.fillStyle = 'rgba(255,128,150,0.28)';
         for (const s of [-1, 1]) {
@@ -387,7 +437,7 @@
           ctx.fill();
         }
       }
-      const ek = pop(deco, 0.2);
+      const ek = noFeatures ? 0 : pop(deco, 0.2);
       const blink = o.blink === undefined ? 1 : o.blink;
       for (const s of [-1, 1]) {
         const ex = ox + s * H * 0.31, ey = hY - H * 0.16, er = H * 0.105 * ek;
@@ -399,7 +449,7 @@
         ctx.restore();
       }
       // havuç burun
-      const nk = pop(deco, 0.7);
+      const nk = noFeatures ? 0 : pop(deco, 0.7);
       if (nk > 0) {
         const nx = ox + f * H * 0.02, ny = hY + H * 0.02;
         const tipX = ox + f * H * 0.95 * nk, tipY = hY + H * 0.13;
@@ -424,7 +474,7 @@
         ctx.stroke();
       }
       // gülümseme
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 5 && !noFeatures; i++) {
         const k = pop(deco, 1.1 + i * 0.12);
         const a = Math.PI * (0.2 + 0.6 * (i / 4));
         coal(ctx, ox + Math.cos(a) * H * 0.44, hY + H * 0.12 + Math.sin(a) * H * 0.3, H * 0.055 * k);

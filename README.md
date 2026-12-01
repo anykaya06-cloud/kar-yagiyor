@@ -10,6 +10,8 @@ Masaüstüne kış getiren küçük uygulama. **Windows** ve **macOS**'ta çalı
 - Kar **pencerelerin üst kenarında birikir**; pencereyi sürükleyince kar dökülür
 - **Görev çubuğunun / Dock'un üstünde** kar birikir
 - Kar topları kendi kendine **yuvarlanıp büyür, üst üste binip kardan adam olur** — sonra gözler, havuç burun, atkı, kollar ve gökten düşen şapka gelir; kardan adam göz kırpar, el sallar
+- **Kardan adama kendi yüzünü koy:** menüden *Kardan adam yüzü → Fotoğraftan yüz seç…* → fotoğrafı seç, yüzü daireye oturt.
+  Kafa o yüzle yuvarlana yuvarlana gelir ve gövdenin üstüne dik oturur. Fotoğraf sadece senin bilgisayarında kalır.
 - Kar birikince sarı **kar küreme aracı** gelip karı iter
 - Pencere üstünde biriken kardan arada bir kar topu yuvarlanıp aşağı düşer
 - Fare imleci kar tanelerini iter
@@ -24,7 +26,7 @@ Kısayol: **Ctrl+Alt+S** (Mac: **⌘+⌥+S**) karı gizler/gösterir.
 
 ## Windows'a kurulum
 
-Hazır kurulum dosyası: `dist\KarYagiyor-Kurulum-1.0.0.exe` → çift tıkla, kur.
+Hazır kurulum dosyası: `dist\KarYagiyor-Kurulum-1.1.0.exe` → çift tıkla, kur.
 
 > Uygulama imzalı olmadığı için Windows "Bilgisayarınız korundu" diyebilir:
 > **Ek bilgi → Yine de çalıştır**.
@@ -50,7 +52,7 @@ npm install
 npm run dist:mac
 ```
 
-`dist/KarYagiyor-1.0.0-mac.dmg` oluşur → aç, uygulamayı **Uygulamalar** klasörüne sürükle.
+`dist/KarYagiyor-1.1.0-mac.dmg` oluşur → aç, uygulamayı **Uygulamalar** klasörüne sürükle.
 
 İlk açılışta imzasız uygulama uyarısı çıkarsa: uygulamaya **sağ tık → Aç → Aç**.
 "Hasarlı" derse Terminal'de bir kez şunu çalıştır:
@@ -80,6 +82,7 @@ Dosyalar:
 | `src/renderer/snow-engine.js` | Kar, birikme, kar küreme aracı, kardan adam yapımı |
 | `src/renderer/snow-art.js` | Kardan adam, şapkalar, kar topu çizimleri |
 | `src/renderer/scene.js` | Kış duvar kağıdı ressamı |
+| `src/renderer/face-cropper.*` | Kardan adam yüzü için fotoğraf kırpma penceresi |
 | `src/wallpaper.js` | Duvar kağıdını uygula / geri yükle |
 | `scripts/make-icons.js` | Simgeleri üretir |
 

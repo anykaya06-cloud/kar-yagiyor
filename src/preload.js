@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CHANNELS = ['init', 'windows', 'settings', 'cursor', 'clear', 'hidden'];
+const CHANNELS = ['init', 'windows', 'settings', 'cursor', 'clear', 'hidden', 'face'];
 
 contextBridge.exposeInMainWorld('snowAPI', {
   on(channel, cb) {
@@ -9,5 +9,12 @@ contextBridge.exposeInMainWorld('snowAPI', {
   },
   ready() {
     ipcRenderer.send('overlay-ready');
+  },
+  // yüz kırpma penceresi
+  saveFace(dataUrl) {
+    ipcRenderer.send('face-save', String(dataUrl));
+  },
+  cancelFace() {
+    ipcRenderer.send('face-cancel');
   },
 });

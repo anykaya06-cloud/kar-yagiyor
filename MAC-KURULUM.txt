@@ -40,6 +40,9 @@ KULLANIM
   • Ayarlar: sağ üstteki menü çubuğunda kar tanesi simgesi
       - Yoğunluk (Hafif / Normal / Yoğun / Tipi), rüzgar
       - Kardan adamlar, kar küreme aracı, pencerelerde birikme aç/kapa
+      - Kardan adam yüzü → Fotoğraftan yüz seç… → bir fotoğraf seç, yüzü daireye
+        oturt, Kaydet. Kardan adamın kafası o yüzle yuvarlanarak gelir.
+        ("Klasik kardan adama dön" ile eskisine dönersin.)
       - "Kış duvar kağıdını uygula" → yıldızlı gece + çam ağacı duvar kağıdı
         (macOS izin sorarsa "İzin Ver" / "OK")
       - "Eski duvar kağıdına dön" → eskisini geri getirir
@@ -49,6 +52,12 @@ KULLANIM
     menü → Kar zemini → Dock'un üstü  (Dock genişliğini de oradan ayarla)
   • Uygulama tıklamaları engellemez, bilgisayar normal kullanılır.
   • Kapatmak için: menü → Çıkış
+
+
+GÜNCELLEME (yeni sürüm geldiğinde)
+----------------------------------
+  Linkten zip'i yeniden indir, aç ve Adım 3'ü aynen tekrarla.
+  Eski sürüm otomatik olarak değiştirilir; ayarların ve seçtiğin yüz korunur.
 
 
 SORUN ÇIKARSA
