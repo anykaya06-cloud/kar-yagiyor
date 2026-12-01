@@ -1,0 +1,67 @@
+# Gerçek bir Mac'te kurulum betiğini ve uygulamayı dener.
+# Ekran görüntüleri ve kayıtlar "Artifacts" altında indirilebilir.
+name: Mac testi
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  mac-test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Arkadaşın çalıştıracağı kurulum betiği
+        run: bash mac-kur.command
+
+      - name: Uygulama /Applications içinde mi?
+        run: |
+          ls -la "/Applications/Kar Yagiyor.app/Contents/MacOS/"
+          codesign -dv "/Applications/Kar Yagiyor.app" 2>&1 | head -5 || true
+
+      - name: Pencere takipçisi (CoreGraphics / JXA)
+        run: node dev/watcher-smoke.js
+
+      - name: Uygulamayı çalıştır ve görüntü al
+        run: |
+          pkill -f "Kar Yagiyor" || true
+          sleep 2
+          mkdir -p ciktilar
+          # Test için birkaç pencere aç (kar üstlerinde birikmeli)
+          open -a TextEdit || true
+          open -a Calculator || true
+          sleep 3
+          KAR_SHOT=8 "/Applications/Kar Yagiyor.app/Contents/MacOS/Kar Yagiyor" > ciktilar/uygulama.log 2>&1 &
+          APP_PID=$!
+          sleep 45
+          if kill -0 $APP_PID 2>/dev/null; then echo "UYGULAMA CALISIYOR"; else echo "UYGULAMA KAPANDI"; cat ciktilar/uygulama.log; exit 1; fi
+          screencapture -x ciktilar/ekran.png || echo "ekran görüntüsü alınamadı"
+          cp "$TMPDIR"/kar-shot-*.png ciktilar/ 2>/dev/null || true
+          grep -E "SHOT|Error|error" ciktilar/uygulama.log | tail -5 || true
+          ps aux | grep -i "Kar Yagiyor" | grep -v grep | head -5
+          kill $APP_PID || true
+
+      - name: Duvar kağıdı üretimi
+        run: |
+          cat > /tmp/wp-test.js <<'EOF'
+          const { app } = require('electron');
+          app.whenReady().then(async () => {
+            try { const f = await require(process.env.WP_MOD).renderScene(); console.log('DUVAR KAGIDI OK', f); require('fs').copyFileSync(f, process.env.OUT); }
+            catch (e) { console.log('DUVAR KAGIDI HATA', e.message); process.exitCode = 1; }
+            app.quit();
+          });
+          EOF
+          WP_MOD="$PWD/src/wallpaper.js" OUT="$PWD/ciktilar/duvar-kagidi.jpg" ./node_modules/.bin/electron /tmp/wp-test.js
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-test-ciktilari
+          path: ciktilar/
