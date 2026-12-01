@@ -2,6 +2,10 @@
 
 Masaüstüne kış getiren küçük uygulama. **Windows** ve **macOS**'ta çalışır, tamamen ücretsizdir.
 
+![Kış duvar kağıdı](docs/kis-duvar-kagidi.jpg)
+
+![Kendi kendine yapılan kardan adamlar ve kar küreme aracı](docs/kardan-adam-ve-arac.jpg)
+
 - Ekranın her yerine kar yağar (yakın/uzak katmanlar, dönen kar kristalleri, rüzgar)
 - Kar **pencerelerin üst kenarında birikir**; pencereyi sürükleyince kar dökülür
 - **Görev çubuğunun / Dock'un üstünde** kar birikir
@@ -34,7 +38,11 @@ npm run dist:win
 
 ## Mac'e kurulum
 
-Mac kurulum dosyası (.dmg) **bir Mac üzerinde** üretilir. Mac'te Terminal'i aç, proje klasörüne gel:
+**En kolayı:** depoyu indir (Code → Download ZIP), aç, Terminal'e `bash ` yazıp `mac-kur.command` dosyasını
+sürükle ve Enter'a bas. Uygulama Mac'inde oluşturulup Uygulamalar klasörüne kurulur.
+Ayrıntılar: [MAC-KURULUM.txt](MAC-KURULUM.txt)
+
+Ya da .dmg kurulum dosyası üret — bunu **bir Mac üzerinde** (veya GitHub'da Actions → "Mac derlemesi" ile bulutta) yapabilirsin:
 
 ```bash
 # Node.js yoksa: https://nodejs.org adresinden LTS sürümünü kur
