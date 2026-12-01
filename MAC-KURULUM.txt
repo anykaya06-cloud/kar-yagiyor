@@ -1,0 +1,61 @@
+❄ KAR YAĞIYOR — MAC'E KURULUM
+==============================
+
+Masaüstüne kar yağdıran, pencerelerin üstünde kar biriktiren, kendi kendine
+kardan adam yapan küçük bir uygulama. Ücretsiz, internete bir şey göndermez.
+
+Toplam süre: ~5-10 dakika (çoğu indirme beklemesi).
+
+
+ADIM 1 — Node.js'i kur (bilgisayarında yoksa, sadece bir kere)
+-----------------------------------------------------------------
+  https://nodejs.org adresine gir → "LTS" yazan sürümün macOS Installer'ını (.pkg)
+  indir → çift tıkla → Devam, Devam, Yükle.
+
+  (Zaten kuruluysa bu adımı atla. Emin değilsen atla; betik kontrol edip söyler.)
+
+
+ADIM 2 — Bu klasörü bir yere çıkar
+-----------------------------------
+  Zip dosyasına çift tıkla. "KarYagiyor" klasörü çıkacak.
+  (Masaüstü ya da İndirilenler fark etmez.)
+
+
+ADIM 3 — Kurulum betiğini çalıştır
+-----------------------------------
+  1. Terminal'i aç  (Cmd + Boşluk → "Terminal" yaz → Enter)
+  2. Terminal'e  bash  yaz ve SONUNA BİR BOŞLUK bırak (Enter'a basma!)
+  3. Klasördeki  mac-kur.command  dosyasını fareyle Terminal penceresine sürükle-bırak
+  4. Enter'a bas
+
+  Satır şuna benzemeli:
+     bash /Users/adın/Downloads/KarYagiyor/mac-kur.command
+
+  Paketler iner, uygulama oluşturulur, Uygulamalar klasörüne kopyalanır ve açılır.
+  "✅ Bitti!" yazısını görünce kar yağmaya başlar.
+
+
+KULLANIM
+--------
+  • Ayarlar: sağ üstteki menü çubuğunda kar tanesi simgesi
+      - Yoğunluk (Hafif / Normal / Yoğun / Tipi), rüzgar
+      - Kardan adamlar, kar küreme aracı, pencerelerde birikme aç/kapa
+      - "Kış duvar kağıdını uygula" → yıldızlı gece + çam ağacı duvar kağıdı
+        (macOS izin sorarsa "İzin Ver" / "OK")
+      - "Eski duvar kağıdına dön" → eskisini geri getirir
+      - "Bilgisayar açılınca başlat"
+  • Gizle / göster: Cmd + Option + S
+  • Kar varsayılan olarak ekranın alt kenarında birikir. Dock'un üstünde birikmesi için:
+    menü → Kar zemini → Dock'un üstü  (Dock genişliğini de oradan ayarla)
+  • Uygulama tıklamaları engellemez, bilgisayar normal kullanılır.
+  • Kapatmak için: menü → Çıkış
+
+
+SORUN ÇIKARSA
+-------------
+  • "Node.js gerekli" yazıyor → Adım 1'i yap, sonra Adım 3'ü tekrarla.
+  • "Kar Yagiyor açılamıyor / geliştirici doğrulanamadı" →
+      Uygulamalar klasöründe Kar Yagiyor'a SAĞ TIK → Aç → Aç
+  • "Hasarlı" diyor → Terminal'e şunu yapıştır, Enter:
+      xattr -cr "/Applications/Kar Yagiyor.app"
+  • Kaldırmak için: menüden Çıkış, sonra Uygulamalar'dan "Kar Yagiyor"u Çöp'e at.

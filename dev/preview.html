@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kar Yağıyor — Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #10184a; font-family: system-ui, sans-serif; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .win { position: fixed; background: #2b2d33; border-radius: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.45); color: #ddd; overflow: hidden; }
+  .win .bar { height: 30px; background: #3a3c43; display: flex; align-items: center; gap: 7px; padding: 0 10px; cursor: grab; user-select: none; font-size: 13px; }
+  .win .bar i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .win .body { padding: 14px; font-size: 13px; line-height: 1.7; opacity: .8; }
+  #taskbar { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; background: rgba(28,30,40,.82); backdrop-filter: blur(12px); display: flex; justify-content: center; align-items: center; gap: 10px; }
+  #taskbar span { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(#5b8cff, #2f5bd0); }
+  #snow { position: fixed; inset: 0; pointer-events: none; transition: opacity .6s; }
+  #panel { position: fixed; right: 12px; top: 12px; background: rgba(15,18,40,.85); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 12px; z-index: 10; display: grid; gap: 6px; }
+  #panel select, #panel button { font-size: 12px; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="win" data-id="a" style="left:520px; top:220px; width:560px; height:330px">
+  <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; Masaüstü — Yerel</div>
+  <div class="body">Projeler<br>Belgeler<br>İndirilenler</div>
+</div>
+<div class="win" data-id="b" style="left:980px; top:300px; width:520px; height:380px; background:#5a1418">
+  <div class="bar" style="background:#7a1c22"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; Müzik</div>
+  <div class="body">Jingle Bells<br>Let It Snow<br>White Christmas</div>
+</div>
+<div id="taskbar"><span></span><span></span><span></span><span></span><span></span></div>
+<canvas id="snow"></canvas>
+<div id="panel">
+  <b>Önizleme</b>
+  <label>Yoğunluk <select id="int"><option value="light">Hafif</option><option value="normal" selected>Normal</option><option value="heavy">Yoğun</option><option value="blizzard">Tipi</option></select></label>
+  <label>Rüzgar <select id="wind"><option value="none">Yok</option><option value="light" selected>Hafif</option><option value="strong">Güçlü</option></select></label>
+  <button id="fast">Hızlı ileri (30 sn)</button>
+  <button id="clear">Karı temizle</button>
+</div>
+<script src="../src/renderer/snow-art.js"></script>
+<script src="../src/renderer/scene.js"></script>
+<script src="../src/renderer/snow-engine.js"></script>
+<script>
+  const bg = document.getElementById('bg');
+  function paintBg() {
+    const dpr = devicePixelRatio || 1;
+    bg.width = innerWidth * dpr; bg.height = innerHeight * dpr;
+    const c = bg.getContext('2d'); c.scale(dpr, dpr);
+    paintWinterScene(c, innerWidth, innerHeight, 7);
+  }
+  paintBg();
+  addEventListener('resize', () => { paintBg(); engine.resize(innerWidth, innerHeight); engine.setGround({ y: innerHeight - 48, x0: 0, x1: innerWidth }); sync(); });
+
+  const engine = new SnowEngine(document.getElementById('snow'), {});
+  engine.setGround({ y: innerHeight - 48, x0: 0, x1: innerWidth });
+  const wins = [...document.querySelectorAll('.win')];
+  let z = 1;
+  wins.forEach(w => { w.style.zIndex = ++z; });
+  function sync() {
+    const list = wins.slice().sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))
+      .map(w => { const r = w.getBoundingClientRect(); return { id: w.dataset.id, x: r.left, y: r.top, w: r.width, h: r.height }; });
+    engine.setWindows(list);
+  }
+  wins.forEach(w => {
+    w.addEventListener('pointerdown', () => { w.style.zIndex = ++z; sync(); });
+    const bar = w.querySelector('.bar');
+    bar.addEventListener('pointerdown', e => {
+      const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
+      const mv = ev => { w.style.left = ev.clientX - sx + 'px'; w.style.top = ev.clientY - sy + 'px'; };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); sync(); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
+  });
+  sync();
+  addEventListener('mousemove', e => engine.setCursor({ x: e.clientX, y: e.clientY }));
+  addEventListener('mouseleave', () => engine.setCursor(null));
+  document.getElementById('int').onchange = e => engine.updateSettings({ intensity: e.target.value });
+  document.getElementById('wind').onchange = e => engine.updateSettings({ wind: e.target.value });
+  document.getElementById('clear').onclick = () => engine.clearSnow();
+  document.getElementById('fast').onclick = () => { for (let i = 0; i < 1800; i++) engine.update(1 / 60); };
+  engine.start();
+  window.engine = engine;
+</script>
+</body>
+</html>

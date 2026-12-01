@@ -1,0 +1,66 @@
+{
+  "name": "kar-yagiyor",
+  "productName": "Kar Yagiyor",
+  "version": "1.0.0",
+  "description": "Masaüstünde kar yağışı, pencerelerde biriken kar, kar küreme aracı ve kardan adamlar.",
+  "main": "src/main.js",
+  "author": "Kar Yagiyor",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/make-icons.js && electron .",
+    "icons": "node scripts/make-icons.js",
+    "dist:win": "node scripts/make-icons.js && electron-builder --win",
+    "dist:mac": "node scripts/make-icons.js && electron-builder --mac",
+    "app:mac": "node scripts/make-icons.js && electron-builder --mac dir"
+  },
+  "build": {
+    "appId": "com.karyagiyor.app",
+    "productName": "Kar Yagiyor",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Kar Yagiyor",
+      "artifactName": "KarYagiyor-Kurulum-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.entertainment",
+      "identity": null,
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSAppleEventsUsageDescription": "Kış duvar kağıdını uygulamak için gerekli."
+      },
+      "artifactName": "KarYagiyor-${version}-mac.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
